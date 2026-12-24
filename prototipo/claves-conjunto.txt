@@ -1,0 +1,51 @@
+# Palabras clave del conjunto
+# [Categoría | alta, media, baja o ignorar] y debajo una palabra o frase por línea.
+
+[Urgente en zonas comunes | alta]
+fuga
+inundación
+ascensor
+atrapado
+sin agua
+sin luz
+olor a gas
+incendio
+motobomba
+
+[Legal | alta]
+tutela
+derecho de petición
+demanda
+citación
+requerimiento
+cobro jurídico
+
+[Pagos y cartera | media]
+mora
+cuota de administración
+consignación
+comprobante de pago
+paz y salvo
+factura
+vence
+
+[PQR de residentes | media]
+queja
+reclamo
+ruido
+mascota
+parqueadero
+humedad
+filtración
+
+[Proveedores y mantenimiento | baja]
+cotización
+mantenimiento
+contrato
+póliza
+
+[Publicidad | ignorar]
+newsletter
+promoción
+descuento
+cancelar suscripción

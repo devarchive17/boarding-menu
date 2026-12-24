@@ -1,0 +1,104 @@
+@import "tailwindcss";
+
+:root {
+  --bg: #e9eef4;
+  --glow1: #b9d8ee;
+  --glow2: #d5e9da;
+  --glass: rgba(255, 255, 255, 0.66);
+  --line: rgba(30, 50, 75, 0.14);
+  --fg: #172435;
+  --mut: #54657a;
+  --acc: #14639c;
+  --on: #fff;
+  --alta: #b3261e;
+  --media: #8a5a00;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #0f151e;
+    --glow1: #17344b;
+    --glow2: #173328;
+    --glass: rgba(32, 43, 58, 0.68);
+    --line: rgba(200, 220, 245, 0.14);
+    --fg: #e8eef6;
+    --mut: #9db0c6;
+    --acc: #7cc4f5;
+    --on: #0b1a28;
+    --alta: #ff9a91;
+    --media: #f0c062;
+    color-scheme: dark;
+  }
+}
+
+@theme inline {
+  --font-sans: var(--font-jakarta), system-ui, sans-serif;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  background:
+    radial-gradient(60vw 50vh at 0 0, var(--glow1), transparent 70%),
+    radial-gradient(60vw 50vh at 100% 30%, var(--glow2), transparent 70%),
+    var(--bg);
+  color: var(--fg);
+  font: 15px/1.5 var(--font-sans);
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  min-height: 100%;
+}
+
+.glass {
+  background: var(--glass);
+  -webkit-backdrop-filter: blur(18px) saturate(1.4);
+  backdrop-filter: blur(18px) saturate(1.4);
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  padding: 18px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.glass small {
+  font-weight: 800;
+}
+
+.glass.alta small {
+  color: var(--alta);
+}
+
+.glass.media small {
+  color: var(--media);
+}
+
+.btn {
+  position: relative;
+  font: inherit;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  padding: 9px 18px;
+  background: var(--acc);
+  color: var(--on);
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.btn:focus-within {
+  outline: 2px solid var(--fg);
+  outline-offset: 2px;
+}
+
+.btn input {
+  position: absolute;
+  opacity: 0;
+  width: 1px;
+  height: 1px;
+}
+
+.fecha {
+  color: var(--mut);
+  font-size: 13px;
+}

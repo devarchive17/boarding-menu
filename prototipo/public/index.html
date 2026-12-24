@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><style>body{margin:0}html,body{min-height:100%}</style></head><body>
+<title>Filtro de correos del conjunto</title>
+<meta name="claude:search" content="Panel para una administradora de conjuntos: se sube un archivo de palabras clave y se muestran solo tarjetas con el resumen, la acción y la fecha límite de los correos importantes.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;700;800&display=swap">
+<style>
+:root{--bg:#e9eef4;--glow1:#b9d8ee;--glow2:#d5e9da;--glass:rgba(255,255,255,.66);--line:rgba(30,50,75,.14);--fg:#172435;--mut:#54657a;--acc:#14639c;--on:#fff;--alta:#b3261e;--media:#8a5a00}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f151e;--glow1:#17344b;--glow2:#173328;--glass:rgba(32,43,58,.68);--line:rgba(200,220,245,.14);--fg:#e8eef6;--mut:#9db0c6;--acc:#7cc4f5;--on:#0b1a28;--alta:#ff9a91;--media:#f0c062;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0f151e;--glow1:#17344b;--glow2:#173328;--glass:rgba(32,43,58,.68);--line:rgba(200,220,245,.14);--fg:#e8eef6;--mut:#9db0c6;--acc:#7cc4f5;--on:#0b1a28;--alta:#ff9a91;--media:#f0c062;color-scheme:dark}
+*{box-sizing:border-box}
+body{background:radial-gradient(60vw 50vh at 0 0,var(--glow1),transparent 70%),radial-gradient(60vw 50vh at 100% 30%,var(--glow2),transparent 70%),var(--bg);color:var(--fg);font:15px/1.5 "Plus Jakarta Sans",system-ui,sans-serif;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));min-height:100%}
+main{max-width:920px;margin:auto;padding-block:28px 40px}
+header{display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;align-items:center}
+h1{font-size:clamp(24px,5vw,34px);margin:0;letter-spacing:-.02em}
+.btn,input[type=password]{font:inherit;border:1px solid var(--line);border-radius:999px;padding:9px 18px}
+.btn{background:var(--acc);color:var(--on);font-weight:700;cursor:pointer}
+.btn:focus-within{outline:2px solid var(--fg);outline-offset:2px}
+.btn input{position:absolute;opacity:0;width:1px;height:1px}
+input[type=password]{background:var(--glass);color:var(--fg);max-width:100%}
+#estado{color:var(--mut);min-height:1.5em}
+#tarjetas{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:14px}
+article,details{background:var(--glass);backdrop-filter:blur(18px) saturate(1.4);-webkit-backdrop-filter:blur(18px) saturate(1.4);border:1px solid var(--line);border-radius:20px;padding:18px;min-width:0;overflow-wrap:anywhere}
+article small{font-weight:800}.alta small{color:var(--alta)}.media small{color:var(--media)}
+h2{font-size:17px;margin:6px 0}
+article p{margin:6px 0}
+.fecha{color:var(--mut);font-size:13px}
+details{margin-top:14px}summary{cursor:pointer;font-weight:700}
+</style>
+<main>
+<header><h1>Lo importante</h1><label class="btn">Subir archivo de claves<input id="archivo" type="file" accept=".txt,text/plain"></label></header>
+<p><input id="pass" type="password" placeholder="Contraseña de la app" aria-label="Contraseña de la app" hidden></p>
+<p id="estado" role="status"></p>
+<div id="tarjetas"></div>
+<details id="otros" hidden><summary></summary><ul></ul></details>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const DEMO=!location.hostname||/claude|anthropic/.test(location.hostname);
+const EJEMPLO={tarjetas:[
+{nivel:"alta",categoria:"Urgente en zonas comunes",asunto:"Fuga en el parqueadero",resumen:"Cae agua junto a la motobomba del sótano desde anoche.",accion:"Enviar un técnico hoy",fecha_limite:"Hoy"},
+{nivel:"alta",categoria:"Legal",asunto:"Notificación de tutela",resumen:"Se admitió una tutela presentada por un copropietario.",accion:"Preparar la respuesta con el abogado",fecha_limite:"Dos días hábiles"},
+{nivel:"media",categoria:"Pagos y cartera",asunto:"Comprobante de pago",resumen:"Apartamento 101 envía pago de diciembre y pide paz y salvo.",accion:"Verificar el pago y emitir paz y salvo",fecha_limite:""}],
+otros:["Cotización anual"]};
+const get=k=>{try{return localStorage.getItem(k)}catch(e){return null}};
+const set=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
+let claves=get("claves");
+function el(t,txt,c){const e=document.createElement(t);if(txt)e.textContent=txt;if(c)e.className=c;return e}
+function pintar(d){
+  $("tarjetas").replaceChildren(...d.tarjetas.map(t=>{const a=el("article",null,t.nivel);
+    a.append(el("small",(t.nivel==="alta"?"Urgente":"Por atender")+" · "+t.categoria),el("h2",t.asunto),el("p",t.resumen));
+    if(t.accion)a.append(el("p","→ "+t.accion));
+    if(t.fecha_limite)a.append(el("p","Fecha límite: "+t.fecha_limite,"fecha"));return a}));
+  $("otros").hidden=!d.otros.length;
+  $("otros").querySelector("summary").textContent=d.otros.length+" sin resumir";
+  $("otros").querySelector("ul").replaceChildren(...d.otros.map(s=>el("li",s)));
+}
+async function cargar(){
+  if(DEMO){pintar(EJEMPLO);$("estado").textContent="Vista de ejemplo: estos resúmenes están escritos a mano y el archivo no cambia el resultado. Con Groq funciona al subirla a Vercel."+(claves?" Archivo recibido.":"");return}
+  $("pass").hidden=false;
+  if(!claves||!$("pass").value){$("estado").textContent="Sube tu archivo de claves y escribe la contraseña.";return}
+  $("estado").textContent="Resumiendo…";
+  try{
+    const r=await fetch("/api/resumir",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({claves,clave_app:$("pass").value})});
+    const d=await r.json();
+    if(!r.ok)throw new Error(d.error);
+    pintar(d);$("estado").textContent=d.aviso||(d.tarjetas.length?"Correos de ejemplo, resumidos por Groq.":"Nada importante por ahora.");
+  }catch(e){$("estado").textContent="No se pudo cargar: "+e.message}
+}
+$("archivo").onchange=async e=>{const f=e.target.files[0];if(!f)return;const t=await f.text();e.target.value="";
+  if(!/^\s*\[.+\|\s*(alta|media|baja|ignorar)\s*\]/im.test(t)){$("estado").textContent="Ese archivo no tiene bloques [Nombre | prioridad].";return}
+  claves=t;set("claves",t);cargar()};
+$("pass").onchange=cargar;
+cargar();
+</script>
+</body></html>
