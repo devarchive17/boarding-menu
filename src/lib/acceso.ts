@@ -1,8 +1,7 @@
 import type { User } from "better-auth";
 
-const permitido = process.env.ALLOWED_EMAIL?.toLowerCase();
-
 export function correoPermitido(correo: string | undefined | null): boolean {
+  const permitido = process.env.ALLOWED_EMAIL?.toLowerCase();
   if (!permitido || !correo) return false;
   return String(correo).toLowerCase() === permitido;
 }

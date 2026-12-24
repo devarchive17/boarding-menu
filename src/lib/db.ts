@@ -93,7 +93,10 @@ CREATE TABLE IF NOT EXISTS suscripciones_push (
   claves_p256h TEXT NOT NULL,
   clave_auth TEXT NOT NULL,
   usuario TEXT NOT NULL,
-  fecha TIMESTAMPTZ NOT NULL DEFAULT NOW()
+  fecha TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  activado BOOLEAN NOT NULL DEFAULT TRUE,
+  silencio_inicio TEXT,
+  silencio_fin TEXT
 );
 
 CREATE TABLE IF NOT EXISTS tokens_oauth (
